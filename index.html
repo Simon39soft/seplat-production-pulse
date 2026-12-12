@@ -1,0 +1,356 @@
+<!doctype html>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Seplat Production Pulse</title>
+<meta name="claude:search" content="An independent one-page analysis of Seplat Energy's quarterly oil and gas production, built from the company's own public investor filings. Shows a production trend chart across seven quarters, a 2026 guidance band, a product-mix breakdown, and a note on how scattered the source data is across 80+ separate PDF reports. Resembles an investor research note or a mini analytics dashboard.">
+<style>
+/*
+  Layout: a single-column report — hero thesis, three KPI tiles, a quarterly
+  trend chart with a shaded guidance band, a product-mix bar for the three
+  quarters with full breakdowns, then findings and sourced footnotes.
+*/
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --fg:#1b2420; --muted:#5c6b66;
+  --accent:#0f6e5f; --accent-soft:#d9ece7; --accent-2:#b5790f; --accent-2-soft:#f3e3c4;
+  --border:#e2e0d8; --line:#0f6e5f;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c1413; --surface:#121d1a; --fg:#eaf1ee; --muted:#9bb0a9;
+    --accent:#52c7ab; --accent-soft:#1b3630; --accent-2:#e3a53f; --accent-2-soft:#3a2e13;
+    --border:#223430; --line:#52c7ab;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c1413; --surface:#121d1a; --fg:#eaf1ee; --muted:#9bb0a9;
+  --accent:#52c7ab; --accent-soft:#1b3630; --accent-2:#e3a53f; --accent-2-soft:#3a2e13;
+  --border:#223430; --line:#52c7ab;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); margin:0;
+  font-family:Inter,system-ui,sans-serif; line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left,0px));
+  padding-right:max(16px, env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif; margin:0; text-wrap:balance}
+.wrap{max-width:760px; margin:0 auto; padding-block:28px 60px}
+.eyebrow{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; margin-bottom:8px}
+.hero h1{font-size:clamp(28px,6vw,40px); font-weight:700; letter-spacing:-.01em}
+.hero p{color:var(--muted); font-size:16px; max-width:58ch; margin-top:12px}
+.byline{display:flex; gap:10px; align-items:center; margin-top:18px; font-size:13px; color:var(--muted)}
+.byline a{color:var(--accent); text-decoration:none; font-weight:600}
+.kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:32px 0}
+@media (max-width:560px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px}
+.kpi .label{font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted)}
+.kpi .value{font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:4px}
+.kpi .sub{font-size:12px; color:var(--muted); margin-top:2px}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px}
+.card h2{font-size:17px; margin-bottom:2px}
+.card .note{font-size:13px; color:var(--muted); margin-bottom:14px}
+svg{width:100%; height:auto; display:block; font-variant-numeric:tabular-nums}
+.axis-label{font-size:10.5px; fill:var(--muted)}
+.tick-line{stroke:var(--border); stroke-width:1}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:10px}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.swatch{width:10px; height:10px; border-radius:2px; display:inline-block}
+.finding{display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--border)}
+.finding:first-child{border-top:none}
+.finding .mark{color:var(--accent); font-weight:700; font-family:"Space Grotesk",sans-serif; flex:none; width:22px}
+.finding p{margin:0; font-size:14.5px; color:var(--fg)}
+.finding .tag{display:block; font-size:11px; color:var(--muted); margin-top:3px}
+footer{margin-top:36px; font-size:12.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:18px}
+footer a{color:var(--muted)}
+footer .sources{display:grid; gap:4px; margin-top:10px}
+footer .sources a{color:var(--accent); text-decoration:none}
+</style>
+
+<div class="wrap">
+  <div class="eyebrow">Independent production analysis · Nigeria</div>
+  <div class="hero">
+    <h1>Seplat's production trend lives across 80+ separate PDFs. Here it is in one view.</h1>
+    <p>Seplat Energy publishes a results PDF and an investor deck every quarter — accurate, but the production trend, the onshore/offshore shift, and the margin story each live in a different document. I pulled seven quarters of data from Seplat's own public filings and put them in one place.</p>
+    <div class="byline">
+      <span>By Simon Mgbe · Statistics, Federal University of Lafia</span>
+      <a href="https://nigeria-oil-watch.vercel.app">Built Nigeria Oil Watch →</a>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Q3 2026 production</div>
+      <div class="value">155,801</div>
+      <div class="sub">boepd, working interest</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Change since Q4 2025 low</div>
+      <div class="value">+30.7%</div>
+      <div class="sub">119,200 → 155,801 boepd</div>
+    </div>
+    <div class="kpi">
+      <div class="label">vs FY2026 guidance</div>
+      <div class="value">At top of range</div>
+      <div class="sub">135,000–155,000 boepd band</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Quarterly production, Q1 2025 – Q3 2026</h2>
+    <div class="note">Total working-interest production, boepd. Shaded band is Seplat's own FY2026 guidance (135–155 kboepd).</div>
+    <svg id="trend" viewBox="0 0 680 300" role="img" aria-label="Line chart of Seplat quarterly production from Q1 2025 to Q3 2026"></svg>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--accent)"></span>Total production</span>
+      <span><span class="swatch" style="background:var(--accent-soft)"></span>2026 guidance band</span>
+    </div>
+    <div class="note" style="margin:14px 0 0">Q1 2025 is already the post-acquisition baseline: Seplat closed an $800m deal for ExxonMobil's Nigerian offshore assets (MPNU) in December 2024, which is why 2025 output is 148% above 2024 — not organic growth, a change of company size.</div>
+  </div>
+
+  <div class="card">
+    <h2>Onshore is closing the gap on offshore</h2>
+    <div class="note">The MPNU deal made Seplat roughly half offshore overnight. Through 2026, onshore has grown while offshore has held flat.</div>
+    <svg id="split" viewBox="0 0 680 230" role="img" aria-label="Stacked bar chart of onshore versus offshore production for 9M 2025 average, Q1 2026, Q2 2026 and Q3 2026"></svg>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--accent)"></span>Onshore</span>
+      <span><span class="swatch" style="background:var(--accent-2)"></span>Offshore</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>The margin picture, in one place</h2>
+    <div class="note">Realized oil price and production opex both appear in the same report, dozens of pages apart. Side by side, opex is rising faster than it looks in isolation.</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <svg id="price" viewBox="0 0 320 180" role="img" aria-label="Bar chart comparing realized oil price per barrel, 9M 2025 versus 9M 2026"></svg>
+        <div class="note" style="margin-top:6px;text-align:center">Realized oil price, $/bbl</div>
+      </div>
+      <div>
+        <svg id="opex" viewBox="0 0 320 180" role="img" aria-label="Bar chart comparing production opex per boe, 9M 2025 versus 9M 2026"></svg>
+        <div class="note" style="margin-top:6px;text-align:center">Production opex, $/boe</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Product mix, last 3 quarters</h2>
+    <div class="note">Only Q1–Q3 2026 filings break production down by product. Gas converted to boe at 5,800 scf/boe for comparison.</div>
+    <svg id="mix" viewBox="0 0 680 260" role="img" aria-label="Stacked bar chart of crude and condensate, gas, and NGL production for Q1 to Q3 2026"></svg>
+    <div class="legend">
+      <span><span class="swatch" style="background:var(--accent)"></span>Crude &amp; condensate</span>
+      <span><span class="swatch" style="background:var(--accent-2)"></span>Gas (boe-equivalent)</span>
+      <span><span class="swatch" style="background:var(--muted)"></span>NGLs</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>What stands out</h2>
+    <div class="finding">
+      <div class="mark">01</div>
+      <p>NGL output more than doubled year on year — 3,772 bopd in 6M 2025 to 8,459 bopd in 6M 2026 — but that's only visible by opening two separate half-year PDFs and subtracting.<span class="tag">Source: 6M 2026 and 6M 2025 results</span></p>
+    </div>
+    <div class="finding">
+      <div class="mark">02</div>
+      <p>The Q4 2025 dip to 119,200 boepd was the Yoho offshore shutdown plus planned maintenance, not a demand or reserve problem — Seplat said so in the same report, but it reads like a dip unless you know that.<span class="tag">Source: FY2025 results</span></p>
+    </div>
+    <div class="finding">
+      <div class="mark">03</div>
+      <p>By Q3 2026, production had recovered to 155,801 boepd — already at the top of the full-year 2026 guidance range, five months before year end.<span class="tag">Source: 9M 2026 results</span></p>
+    </div>
+    <div class="finding">
+      <div class="mark">04</div>
+      <p>Onshore production grew 22% in 9M 2026 (55,298 → 67,445 boepd) while offshore slipped 3% (80,337 → 77,554 boepd). Seplat is rebalancing back toward onshore, the opposite of the story the MPNU deal first told.<span class="tag">Source: 9M 2026 results</span></p>
+    </div>
+    <div class="finding">
+      <div class="mark">05</div>
+      <p>Production opex rose from $14.1/boe to $16.0/boe (9M 2025 to 9M 2026), a 13% increase, while oil price realized rose 34% ($71.93 to $96.19/bbl). Revenue growth is currently outrunning cost growth, but the two numbers never appear on the same page.<span class="tag">Source: 9M 2026 results</span></p>
+    </div>
+    <div class="finding">
+      <div class="mark">06</div>
+      <p>The ANOH gas plant reached first gas in January 2026 and the idle-well restoration programme added 48.6 kboepd of gross capacity from 49 wells — two separate growth stories mentioned in prose, neither one charted anywhere.<span class="tag">Source: FY2025 and Q1 2026 results</span></p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Three ways this could be easier to track</h2>
+    <div class="finding">
+      <div class="mark">A</div>
+      <p>Publish one running production-trend page, updated each quarter, instead of asking analysts to rebuild it from four PDFs every time. This page is a working example of what that could look like.</p>
+    </div>
+    <div class="finding">
+      <div class="mark">B</div>
+      <p>Show realized price and opex per boe on the same chart each quarter. The margin trend is the real investment story and it currently takes two separate reads to piece together.</p>
+    </div>
+    <div class="finding">
+      <div class="mark">C</div>
+      <p>Chart the onshore/offshore mix over time. The MPNU deal changed what kind of company Seplat is — that shift deserves a picture, not just a sentence in the results commentary.</p>
+    </div>
+  </div>
+
+  <footer>
+    Built from Seplat Energy's own public investor filings. All figures are working-interest production as reported by Seplat.
+    <div class="sources">
+      <a href="https://www.seplatenergy.com/media/jhmdgdtx/seplat-energy-1q-2026-results-final-300426.pdf">Q1 2026 results (PDF)</a>
+      <a href="https://www.seplatenergy.com/media/gmzmrnrh/seplat-energy-6m-2026-results-final-30-july-2026.pdf">6M 2026 results (PDF)</a>
+      <a href="https://www.seplatenergy.com/media/0vjfib04/seplat-energy-report-9m-2026-final-291026.pdf">9M 2026 results (PDF)</a>
+      <a href="https://www.seplatenergy.com/media/mwoj32nf/seplat-energy-fy25-results-final-260226-1.pdf">FY2025 results (PDF)</a>
+      <a href="https://www.seplatenergy.com/investors/results-and-presentations/">All Seplat results &amp; presentations</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+
+  // ---- Trend chart ----
+  var quarters = ["Q1\n25","Q2\n25","Q3\n25","Q4\n25","Q1\n26","Q2\n26","Q3\n26"];
+  var totals   = [131745,138465,137741,119200,129841,149070,155801];
+  var is2026   = [false,false,false,false,true,true,true];
+  var guideLo=135000, guideHi=155000;
+
+  var svg = document.getElementById('trend');
+  var W=680,H=300,m={l:46,r:14,t:16,b:34};
+  var plotW=W-m.l-m.r, plotH=H-m.t-m.b;
+  var yMax = Math.max.apply(null,totals.concat([guideHi]))*1.06;
+  var yMin = Math.min.apply(null,totals)*0.9;
+  function x(i){return m.l + (i/(totals.length-1))*plotW}
+  function y(v){return m.t + plotH - ((v-yMin)/(yMax-yMin))*plotH}
+
+  var svgNS='http://www.w3.org/2000/svg';
+  function el(tag,attrs){var e=document.createElementNS(svgNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+
+  // guidance band (only spans the 2026 quarters, index 4..6)
+  var bandX0 = x(4) - (x(5)-x(4))/2;
+  var bandX1 = x(6) + (x(6)-x(5))/2;
+  svg.appendChild(el('rect',{x:bandX0,y:y(guideHi),width:bandX1-bandX0,height:y(guideLo)-y(guideHi),fill:'var(--accent-soft)'}));
+
+  // gridlines + y ticks
+  var ySteps=4;
+  for(var s=0;s<=ySteps;s++){
+    var v = yMin + (s/ySteps)*(yMax-yMin);
+    var yy = y(v);
+    svg.appendChild(el('line',{x1:m.l,x2:W-m.r,y1:yy,y2:yy,class:'tick-line'}));
+    var t=el('text',{x:m.l-8,y:yy+4,'text-anchor':'end',class:'axis-label'});
+    t.textContent=Math.round(v/1000)+'k';
+    svg.appendChild(t);
+  }
+
+  // x labels
+  quarters.forEach(function(q,i){
+    var lines=q.split('\n');
+    lines.forEach(function(ln,li){
+      var t=el('text',{x:x(i),y:H-m.b+16+li*11,'text-anchor':'middle',class:'axis-label'});
+      t.textContent=ln; svg.appendChild(t);
+    });
+  });
+
+  // line path
+  var d=totals.map(function(v,i){return (i===0?'M':'L')+x(i)+','+y(v)}).join(' ');
+  svg.appendChild(el('path',{d:d,fill:'none',stroke:'var(--line)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
+
+  // points + value labels
+  totals.forEach(function(v,i){
+    svg.appendChild(el('circle',{cx:x(i),cy:y(v),r:4,fill:'var(--surface)',stroke:'var(--line)','stroke-width':2}));
+    var t=el('text',{x:x(i),y:y(v)-12,'text-anchor':'middle',class:'axis-label',style:'font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px'});
+    t.textContent=Math.round(v/1000)+'k';
+    svg.appendChild(t);
+  });
+
+  // ---- Onshore/offshore split chart ----
+  var splitLabels=["9M 2025\navg","Q1 2026","Q2 2026","Q3 2026"];
+  var onshore=[55298,50700,70570,80700];
+  var offshore=[80337,79141,78500,75100];
+  var svgS=document.getElementById('split');
+  var W3=680,H3=230,m3={l:46,r:14,t:10,b:34};
+  var plotW3=W3-m3.l-m3.r, plotH3=H3-m3.t-m3.b;
+  var totalsS=onshore.map(function(v,i){return v+offshore[i]});
+  var yMax3=Math.max.apply(null,totalsS)*1.08;
+  var bw3=plotW3/splitLabels.length*0.5;
+  function xs(i){return m3.l+(i+0.5)/splitLabels.length*plotW3}
+  function ys(v){return m3.t+plotH3-(v/yMax3)*plotH3}
+  for(var s3=0;s3<=4;s3++){
+    var v3=(s3/4)*yMax3, yy3=ys(v3);
+    svgS.appendChild(el('line',{x1:m3.l,x2:W3-m3.r,y1:yy3,y2:yy3,class:'tick-line'}));
+    var t3=el('text',{x:m3.l-8,y:yy3+4,'text-anchor':'end',class:'axis-label'});
+    t3.textContent=Math.round(v3/1000)+'k'; svgS.appendChild(t3);
+  }
+  splitLabels.forEach(function(lab,i){
+    var cx=xs(i), left=cx-bw3/2, base=ys(0);
+    var yOnTop=ys(onshore[i]);
+    var yOffTop=ys(onshore[i]+offshore[i]);
+    svgS.appendChild(el('rect',{x:left,y:yOnTop,width:bw3,height:base-yOnTop,fill:'var(--accent)'}));
+    svgS.appendChild(el('rect',{x:left,y:yOffTop,width:bw3,height:yOnTop-yOffTop-2,fill:'var(--accent-2)'}));
+    lab.split('\n').forEach(function(ln,li){
+      var t=el('text',{x:cx,y:H3-m3.b+16+li*11,'text-anchor':'middle',class:'axis-label'});
+      t.textContent=ln; svgS.appendChild(t);
+    });
+    var tot=el('text',{x:cx,y:yOffTop-8,'text-anchor':'middle',class:'axis-label',style:'font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px'});
+    tot.textContent=Math.round(totalsS[i]/1000)+'k'; svgS.appendChild(tot);
+  });
+
+  // ---- Paired mini bar: price & opex ----
+  function miniPairBar(id,labels,values,unitFmt,color){
+    var svgM=document.getElementById(id);
+    var W4=320,H4=180,m4={l:40,r:10,t:18,b:28};
+    var plotW4=W4-m4.l-m4.r, plotH4=H4-m4.t-m4.b;
+    var yMax4=Math.max.apply(null,values)*1.15;
+    var bw4=plotW4/labels.length*0.5;
+    function xm(i){return m4.l+(i+0.5)/labels.length*plotW4}
+    function ym(v){return m4.t+plotH4-(v/yMax4)*plotH4}
+    var base=ym(0);
+    svgM.appendChild(el('line',{x1:m4.l,x2:W4-m4.r,y1:base,y2:base,class:'tick-line'}));
+    labels.forEach(function(lab,i){
+      var cx=xm(i), left=cx-bw4/2, top=ym(values[i]);
+      svgM.appendChild(el('rect',{x:left,y:top,width:bw4,height:base-top,fill:color}));
+      var t=el('text',{x:cx,y:top-8,'text-anchor':'middle',class:'axis-label',style:'font-weight:600'});
+      t.textContent=unitFmt(values[i]); svgM.appendChild(t);
+      var lb=el('text',{x:cx,y:H4-m4.b+16,'text-anchor':'middle',class:'axis-label'});
+      lb.textContent=lab; svgM.appendChild(lb);
+    });
+  }
+  miniPairBar('price',['9M 2025','9M 2026'],[71.93,96.19],function(v){return '$'+v.toFixed(2)},css('--accent'));
+  miniPairBar('opex',['9M 2025','9M 2026'],[14.1,16.0],function(v){return '$'+v.toFixed(1)},css('--accent-2'));
+
+  // ---- Product mix chart ----
+  var mixQ = ["Q1 2026","Q2 2026","Q3 2026"];
+  var crude = [92187,106768,110400];
+  var gasMM = [161.5,204.0,219];
+  var ngl   = [9802,7131,7800];
+  var BOE_PER_MMSCFD = 1000000/5800;
+  var gasBoe = gasMM.map(function(g){return g*BOE_PER_MMSCFD});
+
+  var svg2 = document.getElementById('mix');
+  var W2=680,H2=260,m2={l:46,r:14,t:10,b:30};
+  var plotW2=W2-m2.l-m2.r, plotH2=H2-m2.t-m2.b;
+  var totalsMix = crude.map(function(c,i){return c+gasBoe[i]+ngl[i]});
+  var yMax2 = Math.max.apply(null,totalsMix)*1.08;
+  var bw = plotW2/mixQ.length*0.5;
+
+  function xb(i){return m2.l + (i+0.5)/mixQ.length*plotW2}
+  function yb(v){return m2.t + plotH2 - (v/yMax2)*plotH2}
+
+  var ySteps2=4;
+  for(var s2=0;s2<=ySteps2;s2++){
+    var v2=(s2/ySteps2)*yMax2, yy2=yb(v2);
+    svg2.appendChild(el('line',{x1:m2.l,x2:W2-m2.r,y1:yy2,y2:yy2,class:'tick-line'}));
+    var t2=el('text',{x:m2.l-8,y:yy2+4,'text-anchor':'end',class:'axis-label'});
+    t2.textContent=Math.round(v2/1000)+'k'; svg2.appendChild(t2);
+  }
+
+  mixQ.forEach(function(q,i){
+    var cx=xb(i), left=cx-bw/2;
+    var yCrudeTop = yb(crude[i]);
+    var yGasTop   = yb(crude[i]+gasBoe[i]);
+    var yNglTop   = yb(crude[i]+gasBoe[i]+ngl[i]);
+    var base = yb(0);
+    svg2.appendChild(el('rect',{x:left,y:yCrudeTop,width:bw,height:base-yCrudeTop,fill:'var(--accent)'}));
+    svg2.appendChild(el('rect',{x:left,y:yGasTop,width:bw,height:yCrudeTop-yGasTop-2,fill:'var(--accent-2)'}));
+    svg2.appendChild(el('rect',{x:left,y:yNglTop,width:bw,height:yGasTop-yNglTop-2,fill:'var(--muted)'}));
+    var t=el('text',{x:cx,y:H2-m2.b+16,'text-anchor':'middle',class:'axis-label'});
+    t.textContent=q; svg2.appendChild(t);
+    var tot=el('text',{x:cx,y:yNglTop-8,'text-anchor':'middle',class:'axis-label',style:'font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px'});
+    tot.textContent=Math.round(totalsMix[i]/1000)+'k'; svg2.appendChild(tot);
+  });
+})();
+</script>
